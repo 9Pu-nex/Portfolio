@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -797,8 +797,9 @@
     <div class="video-container">
         <!-- ถ้ามีไฟล์ video/bg.mp4 เว็บจะใช้ไฟล์นี้แทน YouTube (เปิดเสียงบนมือถือได้แน่นอนกว่า) -->
         <video id="bg-file" src="video/bg.mp4" autoplay muted loop playsinline hidden></video>
+        <!-- เปลี่ยนวิดีโอ: แทนรหัส oZTMwrTpstE ทั้ง 2 จุดในบรรทัด src (รหัสคือส่วนหลัง watch?v=) -->
         <iframe id="bg-video"
-            src="https://www.youtube.com/watch?v=oZTMwrTpstEautoplay=1&mute=1&loop=1&playlist=SXg4y2xuxos&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1"
+            src="https://www.youtube.com/embed/oZTMwrTpstE?autoplay=1&mute=1&loop=1&playlist=oZTMwrTpstE&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1"
             frameborder="0" 
             allow="autoplay; encrypted-media">
         </iframe>
@@ -807,8 +808,8 @@
     <header>
         <div class="logo">9PUNE</div>
         <div class="lang-switcher" role="group" aria-label="Language">
-            <button type="button" data-lang="th">ไทย</button>
             <button type="button" data-lang="en">EN</button>
+            <button type="button" data-lang="th">ไทย</button>
             <button type="button" data-lang="ja">日本語</button>
         </div>
         <div class="menu-toggle" onclick="toggleMenu()">
@@ -1173,16 +1174,18 @@
         };
         const langButtons = document.querySelectorAll('.lang-switcher button');
         function setLang(lang) {
-            if (!TEXT[lang]) lang = 'th';
+            if (!TEXT[lang]) lang = 'en';
             document.documentElement.lang = lang;
             document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = TEXT[lang][el.dataset.i18n]);
             document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = TEXT[lang][el.dataset.i18nPh]);
             langButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
-            try { localStorage.setItem('lang', lang); } catch (e) {}
         }
-        langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-        let savedLang = 'th';
-        try { savedLang = localStorage.getItem('lang') || 'th'; } catch (e) {}
+        langButtons.forEach(b => b.addEventListener('click', () => {
+            setLang(b.dataset.lang);
+            try { localStorage.setItem('siteLang', b.dataset.lang); } catch (e) {}
+        }));
+        let savedLang = 'en';
+        try { savedLang = localStorage.getItem('siteLang') || 'en'; } catch (e) {}
         setLang(savedLang);
 
     </script>
