@@ -8,7 +8,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
 
+    <script>
+        // โหลดธีมที่เคยเลือกไว้ก่อนหน้าเว็บจะแสดง
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'black'; } catch (e) {}
+    </script>
+
     <style>
+        /* ===== ธีมสี: แก้สีได้ที่นี่ =====
+           --bg พื้นหลัง, --accent สีหลักบนพื้นหลัง, --neon สีที่ใช้บนวิดีโอ */
+        :root {
+            --bg: #000;  --text: #fff;  --body: #ccc;  --muted: #aaa;  --field: rgba(255,255,255,0.03);
+            --accent: #00fff9;  --accent-rgb: 0, 255, 249;
+            --neon: #00fff9;    --neon-rgb: 0, 255, 249;
+        }
+        [data-theme="white"], [data-theme="blue"], [data-theme="mint"], [data-theme="pink"] {
+            --text: #16181d;  --body: #3d434d;  --muted: #565d68;  --field: #fff;
+        }
+        [data-theme="white"] { --bg: #ffffff; --accent: #16181d; --accent-rgb: 22, 24, 29;  --neon: #ffffff; --neon-rgb: 255, 255, 255; }
+        [data-theme="blue"]  { --bg: #e8f5ff; --accent: #0369a1; --accent-rgb: 3, 105, 161; --neon: #7fd4ff; --neon-rgb: 127, 212, 255; }
+        [data-theme="mint"]  { --bg: #e9faf3; --accent: #047857; --accent-rgb: 4, 120, 87;  --neon: #7dffc9; --neon-rgb: 125, 255, 201; }
+        [data-theme="pink"]  { --bg: #fff0f6; --accent: #be185d; --accent-rgb: 190, 24, 93; --neon: #ff9fcf; --neon-rgb: 255, 159, 207; }
+
         * {
             margin: 0;
             padding: 0;
@@ -85,8 +105,8 @@
             font-size: 28px;
             font-weight: bold;
             letter-spacing: 3px;
-            color: #00fff9;
-            text-shadow: 0 0 20px rgba(0, 255, 249, 0.5);
+            color: var(--neon);
+            text-shadow: 0 0 20px rgba(var(--neon-rgb), 0.5);
         }
 
         /* Navigation */
@@ -112,7 +132,7 @@
             left: 0;
             width: 0;
             height: 2px;
-            background: #00fff9;
+            background: var(--neon);
             transition: width 0.3s;
         }
 
@@ -121,8 +141,8 @@
         }
 
         nav a:hover {
-            color: #00fff9;
-            text-shadow: 0 0 10px rgba(0, 255, 249, 0.5);
+            color: var(--neon);
+            text-shadow: 0 0 10px rgba(var(--neon-rgb), 0.5);
         }
 
         /* Mobile Menu */
@@ -137,7 +157,7 @@
         .menu-toggle span {
             width: 25px;
             height: 2px;
-            background: #00fff9;
+            background: var(--neon);
             transition: all 0.3s;
         }
 
@@ -174,13 +194,13 @@
             height: 150px;
             border-radius: 50%;
             margin: 0 auto 35px;
-            border: 2px solid #00fff9;
-            box-shadow: 0 0 30px rgba(0, 255, 249, 0.4);
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 30px rgba(var(--neon-rgb), 0.4);
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, rgba(0,255,249,0.08), rgba(0,0,0,0.6));
+            background: linear-gradient(135deg, rgba(var(--neon-rgb), 0.08), rgba(0,0,0,0.6));
         }
 
         .hero-avatar img {
@@ -192,12 +212,12 @@
 
         .hero-avatar i {
             font-size: 60px;
-            color: rgba(0, 255, 249, 0.5);
+            color: rgba(var(--neon-rgb), 0.5);
         }
 
         .hero-title .highlight {
-            color: #00fff9;
-            text-shadow: 0 0 20px rgba(0, 255, 249, 0.6);
+            color: var(--neon);
+            text-shadow: 0 0 20px rgba(var(--neon-rgb), 0.6);
         }
 
         .hero-title {
@@ -219,9 +239,9 @@
         .cta-button {
             display: inline-block;
             padding: 18px 60px;
-            background: rgba(0, 255, 249, 0.1);
-            border: 2px solid #00fff9;
-            color: #00fff9;
+            background: rgba(var(--neon-rgb), 0.1);
+            border: 2px solid var(--neon);
+            color: var(--neon);
             text-decoration: none;
             font-size: 16px;
             font-weight: bold;
@@ -232,9 +252,9 @@
         }
 
         .cta-button:hover {
-            background: #00fff9;
+            background: var(--neon);
             color: #000;
-            box-shadow: 0 0 30px rgba(0, 255, 249, 0.6);
+            box-shadow: 0 0 30px rgba(var(--neon-rgb), 0.6);
             transform: translateY(-2px);
         }
 
@@ -272,7 +292,7 @@
             display: block;
             width: 20px;
             height: 30px;
-            border: 2px solid #00fff9;
+            border: 2px solid var(--neon);
             border-radius: 15px;
             position: relative;
             margin: 0 auto; /* เพิ่มเข้ามา */
@@ -285,7 +305,7 @@
             left: 50%;
             width: 4px;
             height: 8px;
-            background: #00fff9;
+            background: var(--neon);
             border-radius: 2px;
             transform: translateX(-50%);
             animation: scroll 1.5s infinite;
@@ -295,7 +315,7 @@
         .scroll-indicator .scroll-text {
             display: block;
             margin-top: 10px;
-            color: #00fff9;
+            color: var(--neon);
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 2px;
@@ -317,7 +337,9 @@
         .content-section {
             position: relative;
             z-index: 10;
-            background: #000;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
             padding: 100px 60px;
             min-height: 100vh;
         }
@@ -325,7 +347,7 @@
         .section-title {
             font-size: 48px;
             margin-bottom: 40px;
-            color: #00fff9;
+            color: var(--accent);
             text-align: center;
             letter-spacing: 3px;
         }
@@ -335,7 +357,7 @@
             margin: 0 auto;
             font-size: 18px;
             line-height: 1.8;
-            color: #ccc;
+            color: var(--body);
         }
 
         /* Social Links */
@@ -351,7 +373,7 @@
         }
 
         .social-links a {
-            color: #00fff9;
+            color: var(--neon);
             font-size: 20px;
             transition: all 0.3s;
             opacity: 0.7;
@@ -360,7 +382,7 @@
         .social-links a:hover {
             opacity: 1;
             transform: scale(1.2);
-            text-shadow: 0 0 15px rgba(0, 255, 249, 0.8);
+            text-shadow: 0 0 15px rgba(var(--neon-rgb), 0.8);
         }
         
         /* ส่วนนี้ไม่ได้อยู่ในโค้ดเดิม แต่มี CSS รองรับ ผมจึงเพิ่มให้ครับ */
@@ -372,8 +394,8 @@
             z-index: 1000;
             width: 50px;
             height: 50px;
-            background: rgba(0, 255, 249, 0.1);
-            border: 2px solid #00fff9;
+            background: rgba(var(--neon-rgb), 0.1);
+            border: 2px solid var(--neon);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -384,15 +406,15 @@
         }
 
         .sound-control:hover {
-            background: rgba(0, 255, 249, 0.2);
-            box-shadow: 0 0 20px rgba(0, 255, 249, 0.4);
+            background: rgba(var(--neon-rgb), 0.2);
+            box-shadow: 0 0 20px rgba(var(--neon-rgb), 0.4);
             transform: scale(1.1);
         }
 
         .sound-control svg {
             width: 24px;
             height: 24px;
-            fill: #00fff9;
+            fill: var(--neon);
             transition: all 0.3s;
         }
         
@@ -417,8 +439,8 @@
         }
 
         .service-card {
-            background: rgba(0, 255, 249, 0.03);
-            border: 1px solid rgba(0, 255, 249, 0.25);
+            background: rgba(var(--accent-rgb), 0.03);
+            border: 1px solid rgba(var(--accent-rgb), 0.25);
             border-radius: 12px;
             padding: 40px 30px;
             text-align: center;
@@ -426,29 +448,29 @@
         }
 
         .service-card:hover {
-            background: rgba(0, 255, 249, 0.08);
-            border-color: #00fff9;
+            background: rgba(var(--accent-rgb), 0.08);
+            border-color: var(--accent);
             transform: translateY(-8px);
-            box-shadow: 0 10px 30px rgba(0, 255, 249, 0.15);
+            box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.15);
         }
 
         .service-card i {
             font-size: 42px;
-            color: #00fff9;
+            color: var(--accent);
             margin-bottom: 20px;
-            text-shadow: 0 0 20px rgba(0, 255, 249, 0.5);
+            text-shadow: 0 0 20px rgba(var(--accent-rgb), 0.5);
         }
 
         .service-card h3 {
             font-size: 20px;
             letter-spacing: 1px;
             margin-bottom: 12px;
-            color: #fff;
+            color: var(--text);
         }
 
         .service-card p {
             font-size: 15px;
-            color: #aaa;
+            color: var(--muted);
             line-height: 1.6;
         }
 
@@ -466,8 +488,8 @@
             aspect-ratio: 4 / 3;
             border-radius: 10px;
             overflow: hidden;
-            border: 1px solid rgba(0, 255, 249, 0.2);
-            background: linear-gradient(135deg, rgba(0,255,249,0.05), rgba(0,0,0,0.6));
+            border: 1px solid rgba(var(--accent-rgb), 0.2);
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.05), rgba(0,0,0,0.6));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -483,7 +505,7 @@
 
         .gallery-placeholder {
             text-align: center;
-            color: rgba(0, 255, 249, 0.4);
+            color: rgba(var(--accent-rgb), 0.4);
         }
 
         .gallery-placeholder i {
@@ -514,7 +536,7 @@
         }
 
         .gallery-overlay span {
-            color: #00fff9;
+            color: var(--neon);
             font-size: 14px;
             letter-spacing: 1px;
         }
@@ -535,11 +557,11 @@
         .contact-form input,
         .contact-form textarea {
             width: 100%;
-            background: rgba(255,255,255,0.03);
-            border: 1px solid rgba(0, 255, 249, 0.25);
+            background: var(--field);
+            border: 1px solid rgba(var(--accent-rgb), 0.25);
             border-radius: 6px;
             padding: 14px 16px;
-            color: #fff;
+            color: var(--text);
             font-family: inherit;
             font-size: 14px;
             transition: all 0.3s;
@@ -548,8 +570,8 @@
         .contact-form input:focus,
         .contact-form textarea:focus {
             outline: none;
-            border-color: #00fff9;
-            box-shadow: 0 0 15px rgba(0, 255, 249, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.2);
         }
 
         .contact-form textarea {
@@ -561,9 +583,9 @@
         .contact-form button {
             width: 100%;
             padding: 16px;
-            background: rgba(0, 255, 249, 0.1);
-            border: 2px solid #00fff9;
-            color: #00fff9;
+            background: rgba(var(--accent-rgb), 0.1);
+            border: 2px solid var(--accent);
+            color: var(--accent);
             font-family: inherit;
             font-size: 15px;
             font-weight: bold;
@@ -575,14 +597,14 @@
         }
 
         .contact-form button:hover {
-            background: #00fff9;
-            color: #000;
-            box-shadow: 0 0 25px rgba(0, 255, 249, 0.5);
+            background: var(--accent);
+            color: var(--bg);
+            box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.5);
         }
 
         .contact-form-note {
             text-align: center;
-            color: #00fff9;
+            color: var(--accent);
             font-size: 14px;
             margin-top: 20px;
             letter-spacing: 1px;
@@ -601,7 +623,7 @@
         }
 
         .contact-social a {
-            color: #00fff9;
+            color: var(--accent);
             font-size: 26px;
             opacity: 0.7;
             transition: all 0.3s;
@@ -610,7 +632,7 @@
         .contact-social a:hover {
             opacity: 1;
             transform: scale(1.2) translateY(-3px);
-            text-shadow: 0 0 15px rgba(0, 255, 249, 0.8);
+            text-shadow: 0 0 15px rgba(var(--accent-rgb), 0.8);
         }
 
         /* Mobile Responsive */
@@ -718,6 +740,38 @@
                 font-size: 28px;
             }
         }
+
+        /* ===== ส่วนเสริมสำหรับธีม ===== */
+        header { transition: background 0.3s; }
+        header.scrolled { background: var(--bg); }
+        header.scrolled .logo { color: var(--accent); text-shadow: none; }
+        @media (min-width: 969px) {
+            header.scrolled nav a { color: var(--text); }
+            header.scrolled nav a:hover { color: var(--accent); text-shadow: none; }
+            header.scrolled nav a::after { background: var(--accent); }
+        }
+        header.scrolled .menu-toggle span { background: var(--accent); }
+        header.scrolled:has(nav.active) .menu-toggle span { background: var(--neon); }
+
+        .social-links { background: rgba(0,0,0,0.55); padding: 14px 10px; border-radius: 30px; }
+        .sound-control { background: rgba(0,0,0,0.55); }
+
+        .theme-switcher {
+            position: fixed; left: 20px; bottom: 40px; z-index: 1000;
+            display: flex; gap: 10px; padding: 10px 12px;
+            background: rgba(0,0,0,0.6); border-radius: 30px;
+        }
+        .theme-switcher button {
+            width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.5); transition: transform 0.2s;
+        }
+        .theme-switcher button:hover { transform: scale(1.15); }
+        .theme-switcher button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--neon); }
+        @media (max-width: 480px) {
+            .theme-switcher { left: 12px; gap: 8px; }
+            .scroll-indicator { bottom: 110px; }
+            .theme-switcher button { width: 24px; height: 24px; }
+        }
     </style>
 </head>
 <body>
@@ -773,6 +827,15 @@
         <svg id="icon-muted" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"></path></svg>
     </div>
 
+
+    <!-- ปุ่มเลือกธีม -->
+    <div class="theme-switcher" role="group" aria-label="เลือกธีมสี">
+        <button type="button" data-set="white" title="ขาว" aria-label="ธีมขาว" style="background:#fff"></button>
+        <button type="button" data-set="black" title="ดำ" aria-label="ธีมดำ" style="background:#000"></button>
+        <button type="button" data-set="blue" title="ฟ้า" aria-label="ธีมฟ้า" style="background:#7fd4ff"></button>
+        <button type="button" data-set="mint" title="มิ้นท์" aria-label="ธีมมิ้นท์" style="background:#7dffc9"></button>
+        <button type="button" data-set="pink" title="ชมพู" aria-label="ธีมชมพู" style="background:#ff9fcf"></button>
+    </div>
 
     <!-- About -->
     <section class="content-section" id="about">
@@ -955,6 +1018,23 @@
             contactNote.classList.add('show');
             this.reset();
         });
+
+        // --- ส่วนที่ 5: สลับธีมสี ---
+        const themeButtons = document.querySelectorAll('.theme-switcher button');
+        function setTheme(name) {
+            document.documentElement.dataset.theme = name;
+            themeButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.set === name));
+            try { localStorage.setItem('theme', name); } catch (e) {}
+        }
+        themeButtons.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.set)));
+        setTheme(document.documentElement.dataset.theme || 'black');
+
+        const siteHeader = document.querySelector('header');
+        function updateHeader() {
+            siteHeader.classList.toggle('scrolled', window.scrollY > window.innerHeight - 100);
+        }
+        window.addEventListener('scroll', updateHeader);
+        updateHeader();
 
     </script>
     <script src="https://www.youtube.com/iframe_api"></script>
