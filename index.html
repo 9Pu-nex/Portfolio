@@ -772,12 +772,33 @@
             .scroll-indicator { bottom: 110px; }
             .theme-switcher button { width: 24px; height: 24px; }
         }
+
+        /* ===== ปุ่มภาษา / วิดีโอ ===== */
+        header { justify-content: flex-start; }
+        .logo { margin-right: auto; }
+        .lang-switcher { order: 2; display: flex; gap: 4px; margin-left: 30px; padding: 4px; border-radius: 30px; background: rgba(0,0,0,0.55); }
+        .lang-switcher button { border: 0; background: none; color: #fff; font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+        .lang-switcher button[aria-pressed="true"] { background: var(--neon); color: #000; font-weight: bold; }
+        .menu-toggle { order: 3; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; }
+        .sound-toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); width: min(320px, 86vw); padding: 10px 14px; border-radius: 10px; background: rgba(0,0,0,0.85); color: #fff; font-size: 13px; text-align: center; z-index: 1002; }
+        .sound-toast[hidden] { display: none; }
+        @media (max-width: 968px) {
+            .lang-switcher { margin: 0 14px 0 0; }
+        }
+        @media (max-width: 480px) {
+            header { padding: 16px; }
+            .logo { font-size: 20px; letter-spacing: 1px; }
+            .lang-switcher button { padding: 5px 7px; }
+        }
     </style>
 </head>
 <body>
     <div class="video-container">
+        <!-- ถ้ามีไฟล์ video/bg.mp4 เว็บจะใช้ไฟล์นี้แทน YouTube (เปิดเสียงบนมือถือได้แน่นอนกว่า) -->
+        <video id="bg-file" src="video/bg.mp4" autoplay muted loop playsinline hidden></video>
         <iframe id="bg-video"
-            src="https://www.youtube.com/embed/SXg4y2xuxos?autoplay=1&mute=1&loop=1&playlist=SXg4y2xuxos&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1"
+            src="https://www.youtube.com/watch?v=oZTMwrTpstEautoplay=1&mute=1&loop=1&playlist=SXg4y2xuxos&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1"
             frameborder="0" 
             allow="autoplay; encrypted-media">
         </iframe>
@@ -785,17 +806,22 @@
 
     <header>
         <div class="logo">9PUNE</div>
+        <div class="lang-switcher" role="group" aria-label="Language">
+            <button type="button" data-lang="th">ไทย</button>
+            <button type="button" data-lang="en">EN</button>
+            <button type="button" data-lang="ja">日本語</button>
+        </div>
         <div class="menu-toggle" onclick="toggleMenu()">
             <span></span>
             <span></span>
             <span></span>
         </div>
         <nav id="mainNav">
-            <a href="#home">HOME</a>
-            <a href="#about">ABOUT</a>
-            <a href="#gallery">GALLERY</a>
-            <a href="#service">SERVICE</a>
-            <a href="#contact">CONTACT</a>
+            <a href="#home" data-i18n="navHome"></a>
+            <a href="#about" data-i18n="navAbout"></a>
+            <a href="#gallery" data-i18n="navGallery"></a>
+            <a href="#service" data-i18n="navService"></a>
+            <a href="#contact" data-i18n="navContact"></a>
         </nav>
     </header>
 
@@ -812,16 +838,17 @@
             <div class="hero-avatar">
                 <i class='bx bx-user'></i>
             </div>
-            <h1 class="hero-title">Hi. I'm <span class="highlight">Pune Chawakorn</span>.</h1>
-            <p class="hero-subtitle">And this is my personal little corner of the internet — a mix of IT support, graphic design and game development, built with a love for anime and creativity.</p>
-            <a href="#about" class="cta-button">LET'S GO!</a>
+            <h1 class="hero-title"><span data-i18n="hello"></span> <span class="highlight">Pune Chawakorn</span><span data-i18n="helloEnd"></span></h1>
+            <p class="hero-subtitle" data-i18n="subtitle"></p>
+            <a href="#about" class="cta-button" data-i18n="cta"></a>
         </div>
         <div class="scroll-indicator">
             <span class="mouse-icon"></span>
-            <span class="scroll-text">scroll</span>
+            <span class="scroll-text" data-i18n="scroll"></span>
         </div>
     </section>
     
+    <p class="sound-toast" id="soundToast" data-i18n="soundBlocked" hidden></p>
     <div class="sound-control muted" id="sound-control">
         <svg id="icon-unmuted" viewBox="0 0 24 24"><path d="M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM3 9v6h4l5 5V4L7 9H3z"></path></svg>
         <svg id="icon-muted" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"></path></svg>
@@ -839,55 +866,43 @@
 
     <!-- About -->
     <section class="content-section" id="about">
-        <h2 class="section-title">ABOUT ME</h2>
-        <div class="section-content">
-            <p style="text-align: center; margin-bottom: 30px;">
-                
-            <p>
-                IT guy who love Anime with Multimedia Skills 
-                I am a tech support enthusiast with a passion for graphic design and game development.<br> 
-                My journey in the world of IT support has fueled my curiosity and problem-solving skills.<br>  
-                Outside of resolving technical issues, I find joy in creating visually appealing graphics and diving into the exciting realm of game development.<br>  
-               
-            </p>
-            <br>
-            </p>
-            <p style="text-align: center;">
-                Constantly exploring the intersection of technology and creativity, I strive to blend my technical expertise with a love for artistic expression.
-            </p>
+        <h2 class="section-title" data-i18n="aboutTitle"></h2>
+        <div class="section-content" style="text-align: center;">
+            <p data-i18n="about1"></p>
+            <p data-i18n="about2"></p>
+            <p data-i18n="about3"></p>
+            <p data-i18n="about4" style="margin-top: 30px;"></p>
         </div>
     </section>
 
-
-    
     <!-- Gallery -->
     <section class="content-section" id="gallery">
-        <h2 class="section-title">GALLERY</h2>
+        <h2 class="section-title" data-i18n="galleryTitle"></h2>
         <div class="section-content">
             <!-- แทนที่ .gallery-placeholder ด้วย <img src="images/your-photo.jpg" alt=""> ในแต่ละช่องเมื่อมีรูปจริง -->
             <div class="gallery-grid">
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 01</span></div>
                 </div>
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 02</span></div>
                 </div>
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 03</span></div>
                 </div>
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 04</span></div>
                 </div>
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 05</span></div>
                 </div>
                 <div class="gallery-item">
-                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span>Coming Soon</span></div>
+                    <div class="gallery-placeholder"><i class='bx bx-image-add'></i><span data-i18n="soon"></span></div>
                     <div class="gallery-overlay"><span>Project 06</span></div>
                 </div>
             </div>
@@ -896,23 +911,23 @@
 
     <!-- Service -->
     <section class="content-section" id="service">
-        <h2 class="section-title">SERVICE</h2>
+        <h2 class="section-title" data-i18n="serviceTitle"></h2>
         <div class="section-content">
             <div class="service-grid">
                 <div class="service-card">
                     <i class='bx bx-devices'></i>
                     <h3>IT Support</h3>
-                    <p>ดูแลระบบ แก้ปัญหาคอมพิวเตอร์และเครือข่าย พร้อมให้คำปรึกษาด้านเทคนิค</p>
+                    <p data-i18n="s1"></p>
                 </div>
                 <div class="service-card">
                     <i class='bx bx-palette'></i>
                     <h3>Graphic Design</h3>
-                    <p>ออกแบบกราฟิก โลโก้ และงานภาพสำหรับสื่อออนไลน์ ตามสไตล์ที่ต้องการ</p>
+                    <p data-i18n="s2"></p>
                 </div>
                 <div class="service-card">
                     <i class='bx bx-game'></i>
                     <h3>Game Development</h3>
-                    <p>พัฒนาเกมและโปรเจกต์อินเตอร์แอคทีฟ ตั้งแต่ไอเดียจนถึงต้นแบบที่เล่นได้จริง</p>
+                    <p data-i18n="s3"></p>
                 </div>
             </div>
         </div>
@@ -920,18 +935,18 @@
 
     <!-- Contact -->
     <section class="content-section" id="contact">
-        <h2 class="section-title">CONTACT</h2>
+        <h2 class="section-title" data-i18n="contactTitle"></h2>
         <div class="section-content">
             <div class="contact-wrapper">
                 <form class="contact-form" id="contactForm">
                     <div class="form-row">
-                        <input type="text" name="name" placeholder="Name" required>
-                        <input type="email" name="email" placeholder="Email" required>
+                        <input type="text" name="name" data-i18n-ph="phName" required>
+                        <input type="email" name="email" data-i18n-ph="phEmail" required>
                     </div>
-                    <input type="text" name="subject" placeholder="Subject" style="margin-bottom:20px;" required>
-                    <textarea name="message" placeholder="Message" required></textarea>
-                    <button type="submit">Send Message</button>
-                    <p class="contact-form-note" id="contactNote">ขอบคุณสำหรับข้อความครับ 🙌 (ฟอร์มนี้ยังไม่เชื่อมต่อระบบส่งอีเมลจริง)</p>
+                    <input type="text" name="subject" data-i18n-ph="phSubject" style="margin-bottom:20px;" required>
+                    <textarea name="message" data-i18n-ph="phMessage" required></textarea>
+                    <button type="submit" data-i18n="send"></button>
+                    <p class="contact-form-note" id="contactNote" data-i18n="note"></p>
                 </form>
                 <div class="contact-social">
                     <a href="https://www.facebook.com/profile.php?id=100035441094317" target="_blank"><i class='bx bxl-facebook'></i></a>
@@ -984,29 +999,52 @@
             }
         });
         
-        // --- ส่วนที่ 3: ควบคุมเสียงวิดีโอ (เพิ่มใหม่) ---
-        var player;
+        // --- ส่วนที่ 3: ควบคุมเสียงวิดีโอ ---
+        var player, playerReady = false, useFile = false;
+        const bgFile = document.getElementById('bg-file');
+        const soundControl = document.getElementById('sound-control');
+        const soundToast = document.getElementById('soundToast');
+
+        function switchToFile() {
+            if (useFile) return;
+            useFile = true;
+            bgFile.hidden = false;
+            document.getElementById('bg-video').remove();
+            bgFile.play().catch(() => {});
+        }
+        bgFile.addEventListener('loadeddata', switchToFile);
+        if (bgFile.readyState >= 2) switchToFile();
+
         function onYouTubeIframeAPIReady() {
+            if (useFile) return;
             player = new YT.Player('bg-video', {
-                events: {
-                    'onReady': onPlayerReady
-                }
+                events: { onReady: e => { playerReady = true; e.target.mute(); e.target.playVideo(); } }
             });
         }
-        
-        function onPlayerReady(event) {
-            // วิดีโอจะเริ่มเล่นแบบปิดเสียงตามค่าใน URL (mute=1)
-            event.target.playVideo();
-        }
 
-        const soundControl = document.getElementById('sound-control');
         soundControl.addEventListener('click', () => {
-            if (player.isMuted()) {
-                player.unMute();
-                soundControl.classList.remove('muted');
+            const turnOn = soundControl.classList.contains('muted');
+            if (useFile) {
+                bgFile.muted = !turnOn;
+                bgFile.play().catch(() => {});
             } else {
-                player.mute();
-                soundControl.classList.add('muted');
+                if (!playerReady) return;
+                if (turnOn) { player.unMute(); player.playVideo(); }
+                else player.mute();
+            }
+            soundControl.classList.toggle('muted', !turnOn);
+
+            // ถ้ามือถือสั่งหยุดวิดีโอเพราะเปิดเสียง ให้กลับไปเล่นต่อแบบปิดเสียง
+            if (turnOn && !useFile) {
+                setTimeout(() => {
+                    const state = player.getPlayerState();
+                    if (state === 1 || state === 3) return; // กำลังเล่น หรือกำลังโหลด
+                    player.mute();
+                    player.playVideo();
+                    soundControl.classList.add('muted');
+                    soundToast.hidden = false;
+                    setTimeout(() => soundToast.hidden = true, 4000);
+                }, 800);
             }
         });
 
@@ -1035,6 +1073,117 @@
         }
         window.addEventListener('scroll', updateHeader);
         updateHeader();
+
+
+        // --- ส่วนที่ 6: สลับภาษา (แก้ข้อความทั้งหมดได้ที่นี่) ---
+        const TEXT = {
+            th: {
+                "navHome": "หน้าแรก",
+                "navAbout": "เกี่ยวกับ",
+                "navGallery": "ผลงาน",
+                "navService": "บริการ",
+                "navContact": "ติดต่อ",
+                "hello": "สวัสดีครับ ผม",
+                "helloEnd": "",
+                "subtitle": "นี่คือพื้นที่เล็ก ๆ ของผมบนอินเทอร์เน็ต รวมงาน IT Support กราฟิกดีไซน์ และการพัฒนาเกม ที่สร้างขึ้นด้วยความรักในอนิเมะและความคิดสร้างสรรค์",
+                "cta": "ไปกันเลย!",
+                "scroll": "เลื่อนลง",
+                "aboutTitle": "เกี่ยวกับผม",
+                "about1": "คนไอทีที่รักอนิเมะและมีทักษะด้านมัลติมีเดีย ผมสนใจงานซัพพอร์ตด้านเทคนิค และหลงใหลในกราฟิกดีไซน์กับการพัฒนาเกม",
+                "about2": "เส้นทางในงาน IT Support ช่วยจุดประกายความอยากรู้และฝึกทักษะการแก้ปัญหาของผม",
+                "about3": "นอกจากการแก้ปัญหาทางเทคนิค ผมสนุกกับการสร้างงานกราฟิกสวย ๆ และลงลึกในโลกของการพัฒนาเกม",
+                "about4": "ผมสำรวจจุดบรรจบของเทคโนโลยีและความคิดสร้างสรรค์อยู่เสมอ และตั้งใจผสานความรู้ด้านเทคนิคเข้ากับความรักในงานศิลปะ",
+                "galleryTitle": "ผลงาน",
+                "soon": "เร็ว ๆ นี้",
+                "serviceTitle": "บริการ",
+                "s1": "ดูแลระบบ แก้ปัญหาคอมพิวเตอร์และเครือข่าย พร้อมให้คำปรึกษาด้านเทคนิค",
+                "s2": "ออกแบบกราฟิก โลโก้ และงานภาพสำหรับสื่อออนไลน์ ตามสไตล์ที่ต้องการ",
+                "s3": "พัฒนาเกมและโปรเจกต์อินเตอร์แอคทีฟ ตั้งแต่ไอเดียจนถึงต้นแบบที่เล่นได้จริง",
+                "contactTitle": "ติดต่อ",
+                "phName": "ชื่อ",
+                "phEmail": "อีเมล",
+                "phSubject": "หัวข้อ",
+                "phMessage": "ข้อความ",
+                "send": "ส่งข้อความ",
+                "note": "ขอบคุณสำหรับข้อความครับ 🙌 (ฟอร์มนี้ยังไม่เชื่อมต่อระบบส่งอีเมลจริง)",
+                "soundBlocked": "เบราว์เซอร์นี้ไม่อนุญาตให้เปิดเสียงวิดีโอจากปุ่มนี้"
+            },
+            en: {
+                "navHome": "Home",
+                "navAbout": "About",
+                "navGallery": "Gallery",
+                "navService": "Service",
+                "navContact": "Contact",
+                "hello": "Hi. I'm",
+                "helloEnd": ".",
+                "subtitle": "And this is my personal little corner of the internet — a mix of IT support, graphic design and game development, built with a love for anime and creativity.",
+                "cta": "Let's go!",
+                "scroll": "scroll",
+                "aboutTitle": "About me",
+                "about1": "An IT guy who loves anime, with multimedia skills. I am a tech support enthusiast with a passion for graphic design and game development.",
+                "about2": "My journey in the world of IT support has fueled my curiosity and problem-solving skills.",
+                "about3": "Outside of resolving technical issues, I find joy in creating visually appealing graphics and diving into the exciting realm of game development.",
+                "about4": "Constantly exploring the intersection of technology and creativity, I strive to blend my technical expertise with a love for artistic expression.",
+                "galleryTitle": "Gallery",
+                "soon": "Coming soon",
+                "serviceTitle": "Service",
+                "s1": "System maintenance, computer and network troubleshooting, and technical advice.",
+                "s2": "Graphics, logos and visuals for online media, in the style you want.",
+                "s3": "Games and interactive projects, from idea to playable prototype.",
+                "contactTitle": "Contact",
+                "phName": "Name",
+                "phEmail": "Email",
+                "phSubject": "Subject",
+                "phMessage": "Message",
+                "send": "Send message",
+                "note": "Thanks for your message 🙌 (This form is not connected to email yet.)",
+                "soundBlocked": "This browser does not allow this button to turn on the video sound."
+            },
+            ja: {
+                "navHome": "ホーム",
+                "navAbout": "自己紹介",
+                "navGallery": "ギャラリー",
+                "navService": "サービス",
+                "navContact": "お問い合わせ",
+                "hello": "こんにちは。",
+                "helloEnd": "です。",
+                "subtitle": "ここは私の小さな個人サイトです。ITサポート、グラフィックデザイン、ゲーム開発を、アニメと創作への愛を込めてまとめています。",
+                "cta": "見てみる！",
+                "scroll": "スクロール",
+                "aboutTitle": "自己紹介",
+                "about1": "アニメが大好きで、マルチメディアのスキルを持つIT担当者です。技術サポートに加え、グラフィックデザインとゲーム開発にも情熱を注いでいます。",
+                "about2": "ITサポートの仕事を通じて、好奇心と問題解決力を磨いてきました。",
+                "about3": "技術的な問題を解決する以外の時間には、美しいグラフィックを作ったり、ゲーム開発の世界を探求したりしています。",
+                "about4": "テクノロジーと創造性が交わる場所を常に探りながら、技術の知識と表現への愛を融合させることを目指しています。",
+                "galleryTitle": "ギャラリー",
+                "soon": "準備中",
+                "serviceTitle": "サービス",
+                "s1": "システム管理、パソコンやネットワークのトラブル対応、技術相談を承ります。",
+                "s2": "ご希望のスタイルに合わせて、グラフィック、ロゴ、オンライン向けビジュアルを制作します。",
+                "s3": "ゲームやインタラクティブ作品を、アイデアから遊べる試作品まで開発します。",
+                "contactTitle": "お問い合わせ",
+                "phName": "お名前",
+                "phEmail": "メールアドレス",
+                "phSubject": "件名",
+                "phMessage": "メッセージ",
+                "send": "送信する",
+                "note": "メッセージありがとうございます 🙌（このフォームはまだメール送信に対応していません）",
+                "soundBlocked": "このブラウザでは、このボタンで動画の音声をオンにできません。"
+            },
+        };
+        const langButtons = document.querySelectorAll('.lang-switcher button');
+        function setLang(lang) {
+            if (!TEXT[lang]) lang = 'th';
+            document.documentElement.lang = lang;
+            document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = TEXT[lang][el.dataset.i18n]);
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = TEXT[lang][el.dataset.i18nPh]);
+            langButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+            try { localStorage.setItem('lang', lang); } catch (e) {}
+        }
+        langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+        let savedLang = 'th';
+        try { savedLang = localStorage.getItem('lang') || 'th'; } catch (e) {}
+        setLang(savedLang);
 
     </script>
     <script src="https://www.youtube.com/iframe_api"></script>
