@@ -10,7 +10,7 @@
 
     <script>
         // โหลดธีมที่เคยเลือกไว้ก่อนหน้าเว็บจะแสดง
-        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'black'; } catch (e) {}
+        try { document.documentElement.dataset.theme = localStorage.getItem('siteTheme') || 'black'; } catch (e) {}
     </script>
 
     <style>
@@ -791,6 +791,24 @@
             .logo { font-size: 20px; letter-spacing: 1px; }
             .lang-switcher button { padding: 5px 7px; }
         }
+
+        /* ===== Fade in ตอน scroll ===== */
+        .fade { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .fade.show-in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .fade { opacity: 1; transform: none; transition: none; }
+        }
+
+        /* ===== Gallery: ปุ่มเล่น และหน้าต่างขยาย ===== */
+        .gallery-badge { position: absolute; top: 10px; right: 10px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.65); color: #fff; font-size: 20px; pointer-events: none; }
+        .gallery-badge.play { top: 50%; right: 50%; transform: translate(50%, -50%); width: 60px; height: 60px; font-size: 34px; }
+        .gallery-overlay { pointer-events: none; }
+        @media (hover: none) { .gallery-overlay { opacity: 1; } }
+        .lightbox { margin: auto; border: 0; padding: 48px 0 0; width: min(960px, 94vw); max-width: none; background: transparent; overflow: visible; }
+        .lightbox::backdrop { background: rgba(0,0,0,0.9); }
+        .lightbox iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+        .lightbox img { display: block; max-width: 100%; max-height: 80vh; margin: 0 auto; }
+        .lightbox button { position: absolute; top: 0; right: 0; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #fff; background: #000; color: #fff; font-size: 22px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -801,7 +819,8 @@
         <iframe id="bg-video"
             src="https://www.youtube.com/embed/oZTMwrTpstE?autoplay=1&mute=1&loop=1&playlist=oZTMwrTpstE&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1"
             frameborder="0" 
-            allow="autoplay; encrypted-media">
+            allow="autoplay; encrypted-media"
+            referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
     </div>
 
@@ -946,6 +965,7 @@
                     </div>
                     <input type="text" name="subject" data-i18n-ph="phSubject" style="margin-bottom:20px;" required>
                     <textarea name="message" data-i18n-ph="phMessage" required></textarea>
+                    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px;">
                     <button type="submit" data-i18n="send"></button>
                     <p class="contact-form-note" id="contactNote" data-i18n="note"></p>
                 </form>
@@ -963,7 +983,15 @@
 
 
 
+    <dialog class="lightbox" id="lightbox">
+        <button type="button" id="lightboxClose" aria-label="Close">×</button>
+        <div id="lightboxBody"></div>
+    </dialog>
+
     <script>
+        // ★ วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมายคำพูด
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwr9hqMPpN7713LjXlrXjhJBrLrZo8d92915bOFMfLIco6nnIzETVe3tz4r_6VFovydJw/exec';
+
         // --- ส่วนที่ 1: ควบคุมเมนูมือถือ และ Smooth Scroll (โค้ดเดิมของคุณ) ---
         function toggleMenu() {
             const nav = document.getElementById('mainNav');
@@ -1019,7 +1047,7 @@
         function onYouTubeIframeAPIReady() {
             if (useFile) return;
             player = new YT.Player('bg-video', {
-                events: { onReady: e => { playerReady = true; e.target.mute(); e.target.playVideo(); } }
+                events: { onReady: e => { playerReady = true; e.target.mute(); if (pendingVideo) loadVideo(pendingVideo); else e.target.playVideo(); } }
             });
         }
 
@@ -1049,13 +1077,29 @@
             }
         });
 
-        // --- ส่วนที่ 4: ฟอร์ม Contact (ยังเป็นแค่ UI ยังไม่ส่งอีเมลจริง) ---
+        // --- ส่วนที่ 4: ฟอร์ม Contact ---
         const contactForm = document.getElementById('contactForm');
         const contactNote = document.getElementById('contactNote');
-        contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
+        function showNote(key) {
+            contactNote.dataset.i18n = key;
+            contactNote.textContent = TEXT[document.documentElement.lang][key];
             contactNote.classList.add('show');
-            this.reset();
+        }
+        contactForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (!API_URL) { showNote('note'); this.reset(); return; }
+            const button = this.querySelector('button');
+            button.disabled = true;
+            contactNote.classList.remove('show');
+            try {
+                const res = await fetch(API_URL, { method: 'POST', body: new URLSearchParams(new FormData(this)) });
+                if (!(await res.json()).ok) throw new Error('rejected');
+                this.reset();
+                showNote('sent');
+            } catch (err) {
+                showNote('failed');
+            }
+            button.disabled = false;
         });
 
         // --- ส่วนที่ 5: สลับธีมสี ---
@@ -1063,9 +1107,11 @@
         function setTheme(name) {
             document.documentElement.dataset.theme = name;
             themeButtons.forEach(b => b.setAttribute('aria-pressed', b.dataset.set === name));
-            try { localStorage.setItem('theme', name); } catch (e) {}
         }
-        themeButtons.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.set)));
+        themeButtons.forEach(b => b.addEventListener('click', () => {
+            setTheme(b.dataset.set);
+            try { localStorage.setItem('siteTheme', b.dataset.set); } catch (e) {}
+        }));
         setTheme(document.documentElement.dataset.theme || 'black');
 
         const siteHeader = document.querySelector('header');
@@ -1079,6 +1125,8 @@
         // --- ส่วนที่ 6: สลับภาษา (แก้ข้อความทั้งหมดได้ที่นี่) ---
         const TEXT = {
             th: {
+                "sent": "ส่งข้อความเรียบร้อยแล้ว ขอบคุณครับ 🙌",
+                "failed": "ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้งนะครับ",
                 "navHome": "หน้าแรก",
                 "navAbout": "เกี่ยวกับ",
                 "navGallery": "ผลงาน",
@@ -1110,6 +1158,8 @@
                 "soundBlocked": "เบราว์เซอร์นี้ไม่อนุญาตให้เปิดเสียงวิดีโอจากปุ่มนี้"
             },
             en: {
+                "sent": "Thanks, your message has been sent 🙌",
+                "failed": "Sorry, the message could not be sent. Please try again.",
                 "navHome": "Home",
                 "navAbout": "About",
                 "navGallery": "Gallery",
@@ -1141,6 +1191,8 @@
                 "soundBlocked": "This browser does not allow this button to turn on the video sound."
             },
             ja: {
+                "sent": "メッセージを送信しました。ありがとうございます 🙌",
+                "failed": "送信できませんでした。もう一度お試しください。",
                 "navHome": "ホーム",
                 "navAbout": "自己紹介",
                 "navGallery": "ギャラリー",
@@ -1187,6 +1239,225 @@
         let savedLang = 'en';
         try { savedLang = localStorage.getItem('siteLang') || 'en'; } catch (e) {}
         setLang(savedLang);
+
+
+        // --- ส่วนที่ 7: ดึงเนื้อหาจาก Google Sheet ---
+        let siteData = null;
+        let pendingVideo = null;
+        let videoId = 'oZTMwrTpstE';
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+        function icon(name) {
+            return el('i', 'bx ' + (/^bx[sl]?-[a-z0-9-]+$/.test(name) ? name : 'bx-star'));
+        }
+        // ลิงก์แชร์จาก Drive -> ลิงก์ที่แสดงเป็นรูปได้
+        function imageUrl(link) {
+            const m = link.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
+            return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1600' : link;
+        }
+        function image(link, alt, onFail) {
+            const img = el('img');
+            img.alt = alt;
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = () => img.replaceWith(onFail());
+            img.src = imageUrl(link);
+            return img;
+        }
+        function placeholder() {
+            const box = el('div', 'gallery-placeholder');
+            const label = el('span', '', TEXT[document.documentElement.lang].soon);
+            label.dataset.i18n = 'soon';
+            box.append(icon('bx-image-add'), label);
+            return box;
+        }
+
+        // ---- Gallery: รองรับ YouTube, รูปภาพ และเว็บไซต์ ----
+        const lightbox = document.getElementById('lightbox');
+        const lightboxBody = document.getElementById('lightboxBody');
+        let resumeSound = false;
+
+        function youtubeId(link) {
+            const m = link.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/);
+            return m ? m[1] : null;
+        }
+
+        function openLightbox(node) {
+            lightboxBody.replaceChildren(node);
+            lightbox.showModal();
+        }
+        document.getElementById('lightboxClose').addEventListener('click', () => lightbox.close());
+        lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
+        lightbox.addEventListener('close', () => {
+            lightboxBody.replaceChildren(); // หยุดวิดีโอ
+            if (resumeSound) { resumeSound = false; soundControl.click(); }
+        });
+
+        function playYoutube(id, title) {
+            // ปิดเสียงวิดีโอพื้นหลังชั่วคราว จะได้ไม่ตีกัน
+            resumeSound = !soundControl.classList.contains('muted');
+            if (resumeSound) soundControl.click();
+            const frame = el('iframe');
+            frame.title = title;
+            frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+            frame.referrerPolicy = 'strict-origin-when-cross-origin';
+            frame.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0';
+            openLightbox(frame);
+        }
+
+        function clickable(box, action) {
+            box.tabIndex = 0;
+            box.setAttribute('role', 'button');
+            box.onclick = action;
+            box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } };
+        }
+
+        function galleryItem(item) {
+            const box = el('div', 'gallery-item');
+            const overlay = el('div', 'gallery-overlay');
+            overlay.append(el('span', '', item.title));
+            const link = item.link || item.image || ''; // image = ข้อมูลที่จำไว้จากเวอร์ชันเก่า
+            const badge = name => { const b = icon(name); b.classList.add('gallery-badge'); return b; };
+            const setContent = (...nodes) => box.replaceChildren(...nodes, overlay);
+            const openSite = () => window.open(link, '_blank', 'noopener');
+
+            function showImage() {
+                clickable(box, () => openLightbox(image(link, item.title, placeholder)));
+            }
+            function showWebsite() {
+                if (!/^https?:\/\//i.test(link)) { setContent(placeholder()); return; }
+                let host = link;
+                try { host = new URL(link).hostname.replace(/^www\./, ''); } catch (e) {}
+                const card = el('div', 'gallery-placeholder');
+                card.append(icon('bx-globe'), el('span', '', host));
+                setContent(item.cover ? image(item.cover, item.title, () => card) : card, badge('bx-link-external'));
+                clickable(box, openSite);
+            }
+
+            const video = youtubeId(link);
+            if (!link) {
+                setContent(item.cover ? image(item.cover, item.title, placeholder) : placeholder());
+            } else if (video) {
+                const thumb = item.cover || 'https://i.ytimg.com/vi/' + video + '/mqdefault.jpg';
+                const play = badge('bx-play');
+                play.classList.add('play');
+                setContent(image(thumb, item.title, placeholder), play);
+                clickable(box, () => playYoutube(video, item.title));
+            } else if (/\.(jpe?g|png|gif|webp|avif|svg)([?#].*)?$/i.test(link) || imageUrl(link) !== link) {
+                setContent(image(item.cover || link, item.title, placeholder));
+                showImage();
+            } else if (item.cover) {
+                showWebsite();
+            } else {
+                // ไม่รู้ชนิดจากลิงก์: ลองโหลดเป็นรูปก่อน ถ้าไม่ได้ถือว่าเป็นเว็บไซต์
+                showWebsite();
+                const probe = new Image();
+                probe.referrerPolicy = 'no-referrer';
+                probe.onload = () => { setContent(probe); probe.alt = item.title; showImage(); };
+                probe.src = link;
+            }
+            return box;
+        }
+
+        function loadVideo(id) {
+            if (useFile) return;
+            if (!playerReady) { pendingVideo = id; return; }
+            pendingVideo = null;
+            player.loadPlaylist([id]);
+            player.setLoop(true);
+        }
+
+        function renderServices() {
+            if (!siteData) return;
+            const lang = document.documentElement.lang;
+            document.querySelector('.service-grid').replaceChildren(...siteData.services.map(item => {
+                const card = el('div', 'service-card');
+                card.append(icon(item.icon), el('h3', '', item.name), el('p', '', item[lang] || item.en));
+                return card;
+            }));
+        }
+
+        function renderSocial(list) {
+            const icons = { facebook: 'bxl-facebook', instagram: 'bxl-instagram', youtube: 'bxl-youtube', email: 'bx-envelope', tiktok: 'bxl-tiktok', github: 'bxl-github', line: 'bx-chat' };
+            document.querySelectorAll('.social-links, .contact-social').forEach(box => {
+                box.replaceChildren(...list.map(item => {
+                    let url = item.link;
+                    if (/^[^\s\/:]+@[^\s\/]+$/.test(url)) url = 'mailto:' + url;
+                    if (!/^(https?:|mailto:)/i.test(url)) return '';
+                    const a = el('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener';
+                    a.setAttribute('aria-label', item.platform);
+                    a.append(icon('bx-' + 'link'));
+                    a.firstChild.className = 'bx ' + (icons[item.platform.toLowerCase()] || 'bx-link');
+                    return a;
+                }));
+                box.style.display = box.children.length ? '' : 'none';
+            });
+        }
+
+        function saved(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function applyData(data) {
+            siteData = data;
+            ['en', 'th', 'ja'].forEach(l => Object.assign(TEXT[l], data.text[l]));
+            const cfg = data.settings;
+
+            document.querySelector('.gallery-grid').replaceChildren(...data.gallery.map(galleryItem));
+            renderSocial(data.social);
+
+            if (cfg.avatar_url) {
+                const fallback = () => icon('bx-user');
+                document.querySelector('.hero-avatar').replaceChildren(image(cfg.avatar_url, 'Pune Chawakorn', fallback));
+            }
+
+            const found = (cfg.youtube_url || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);
+            if (found && found[1] !== videoId) { videoId = found[1]; loadVideo(videoId); }
+
+            if (!saved('siteTheme') && cfg.default_theme) setTheme(cfg.default_theme);
+            setLang(saved('siteLang') || cfg.default_language || 'en');
+        }
+
+        // ให้การ์ดบริการเปลี่ยนภาษาตามปุ่มด้วย
+        langButtons.forEach(b => b.addEventListener('click', renderServices));
+
+        function show(data) {
+            applyData(data);
+            renderServices();
+        }
+
+        if (API_URL) {
+            // แสดงข้อมูลที่จำไว้ก่อน แล้วค่อยอัปเดตจากชีท
+            try { show(JSON.parse(localStorage.getItem('siteData'))); } catch (e) {}
+            fetch(API_URL)
+                .then(res => res.json())
+                .then(data => {
+                    show(data);
+                    try { localStorage.setItem('siteData', JSON.stringify(data)); } catch (e) {}
+                })
+                .catch(err => console.warn('โหลดข้อมูลจากชีทไม่สำเร็จ', err));
+        }
+
+
+        // --- ส่วนที่ 8: Fade in ตอน scroll ---
+        if ('IntersectionObserver' in window) {
+            const fadeObserver = new IntersectionObserver(entries => {
+                // ถ้าอยากให้ fade แค่ครั้งแรก เปลี่ยนเป็น add แล้ว unobserve
+                entries.forEach(en => en.target.classList.toggle('show-in', en.isIntersecting));
+            });
+            document.querySelectorAll('.section-title, #about p, .gallery-grid, .service-grid, .contact-wrapper').forEach((node, n) => {
+                node.classList.add('fade');
+                if (node.matches('#about p')) node.style.transitionDelay = (n % 4) * 0.12 + 's';
+                fadeObserver.observe(node);
+            });
+        }
 
     </script>
     <script src="https://www.youtube.com/iframe_api"></script>
