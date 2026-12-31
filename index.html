@@ -780,7 +780,7 @@
         .lang-switcher button { border: 0; background: none; color: #fff; font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
         .lang-switcher button[aria-pressed="true"] { background: var(--neon); color: #000; font-weight: bold; }
         .menu-toggle { order: 3; }
-        .video-container video { width: 100%; height: 100%; object-fit: cover; }
+        .video-container video { position: relative; width: 100%; height: 100%; object-fit: cover; }
         .sound-toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); width: min(320px, 86vw); padding: 10px 14px; border-radius: 10px; background: rgba(0,0,0,0.85); color: #fff; font-size: 13px; text-align: center; z-index: 1002; }
         .sound-toast[hidden] { display: none; }
         @media (max-width: 968px) {
@@ -814,7 +814,7 @@
 <body>
     <div class="video-container">
         <!-- ถ้ามีไฟล์ video/bg.mp4 เว็บจะใช้ไฟล์นี้แทน YouTube (เปิดเสียงบนมือถือได้แน่นอนกว่า) -->
-        <video id="bg-file" src="video/bg.mp4" autoplay muted loop playsinline hidden></video>
+        <video id="bg-file" src="video/bg.mp4" autoplay muted loop playsinline preload="auto" style="opacity:0"></video>
         <!-- เปลี่ยนวิดีโอ: แทนรหัส oZTMwrTpstE ทั้ง 2 จุดในบรรทัด src (รหัสคือส่วนหลัง watch?v=) -->
         <iframe id="bg-video"
             src="https://www.youtube.com/embed/oZTMwrTpstE?autoplay=1&mute=1&loop=1&playlist=oZTMwrTpstE&controls=0&showinfo=0&rel=0&modestbranding=1&enablejsapi=1&playsinline=1"
@@ -825,7 +825,7 @@
     </div>
 
     <header>
-        <div class="logo">9PUNE</div>
+        <div class="logo">9PUNEX</div>
         <div class="lang-switcher" role="group" aria-label="Language">
             <button type="button" data-lang="en">EN</button>
             <button type="button" data-lang="th">ไทย</button>
@@ -1037,12 +1037,12 @@
         function switchToFile() {
             if (useFile) return;
             useFile = true;
-            bgFile.hidden = false;
-            document.getElementById('bg-video').remove();
+            bgFile.style.opacity = 1;
+            document.getElementById('bg-video')?.remove();
             bgFile.play().catch(() => {});
         }
-        bgFile.addEventListener('loadeddata', switchToFile);
-        if (bgFile.readyState >= 2) switchToFile();
+        bgFile.addEventListener('loadedmetadata', switchToFile);
+        if (bgFile.readyState >= 1) switchToFile();
 
         function onYouTubeIframeAPIReady() {
             if (useFile) return;
@@ -1416,6 +1416,13 @@
             if (cfg.avatar_url) {
                 const fallback = () => icon('bx-user');
                 document.querySelector('.hero-avatar').replaceChildren(image(cfg.avatar_url, 'Pune Chawakorn', fallback));
+            }
+
+            // ช่อง youtube_url ใส่ลิงก์ไฟล์ .mp4 / .webm ได้ด้วย
+            if (/\.(mp4|webm)([?#].*)?$/i.test(cfg.youtube_url || '') && bgFile.getAttribute('src') !== cfg.youtube_url) {
+                bgFile.src = cfg.youtube_url;
+                bgFile.muted = soundControl.classList.contains('muted');
+                bgFile.play().catch(() => {});
             }
 
             const found = (cfg.youtube_url || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);
